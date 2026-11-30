@@ -1,0 +1,36 @@
+version: 1
+project:
+  title: Virtuelle Maschinen
+  authors:
+    - name: Lena Oden
+  bibliography:
+    - references.bib
+  numbering:
+    heading_1: true
+    heading_2: true
+    figure: true
+    equation: true
+  toc:
+    - file: index.md
+    - file: ke1_einfuehrung.md
+      title: "Kapitel 1: Einführung"
+    - file: ke2_systemvms.md
+      title: "Kapitel 2: Systembasierte VMs"
+    - file: ke3_container.md
+      title: "Kapitel 3: Container"
+    - file: ke4_emulation.md
+      title: "Kapitel 4: Emulation"
+    - file: ke5_prozessvms.md
+      title: "Kapitel 5: Prozessvirtuelle Maschinen"
+    - file: ke6_optimierung.md
+      title: "Kapitel 6: Binäre Optimierung"
+    - file: ke7_hochsprachenvms.md
+      title: "Kapitel 7: Hochsprachen-VMs"
+    - file: schlusswort.md
+      title: "Schlusswort"
+
+site:
+  template: book-theme
+  title: Virtuelle Maschinen
+  options:
+    style: style.css
