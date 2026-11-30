@@ -211,7 +211,7 @@ Die zentrale Dispatch-Schleife eines Decode- und-Dispatch-Interpreters enthält 
 
 Je nachdem, wie die `fetch_decode_inst` Anweisung oben implementiert wird, gibt es eine unterschiedliche Anzahl von Sprüngen. Die Implementierung mit den vielen `if`-Anweisungen kann zu sehr vielen Sprüngen führen, da jede  `if`-Anweisung zu einem potentiellen Sprung führen kann.  Es gibt jedoch immer einen Sprung zur Interpreter-Routine und einen  *Register-indirekten* Sprung [^9], um von der Interpreter-Routine zurückzukehren und einen Sprung, der die Schleife beendet und wieder an den Start der `while`-Schleife zurückkehrt.
 
-Durch das Anhängen eines Teils des Dispatch-Codes an das Ende jeder Interpretationsroutine, wie in Abbildung {ref}`fig:ch4:IT` gezeigt, ist es möglich, einige diese Sprünge zu vermeiden. Insbesondere der Register-indirekte Sprung, welcher Zurück in die `while`-Schleife führt, wird vermieden.
+Durch das Anhängen eines Teils des Dispatch-Codes an das Ende jeder Interpretationsroutine, wie in Abbildung {ref}`fig:ch4:IT` gezeigt, ist es möglich, einige dieser Sprünge zu vermeiden. Insbesondere der Register-indirekte Sprung, welcher Zurück in die `while`-Schleife führt, wird vermieden.
 
 :::{figure} Bilder/ablaufdiagramm_indirect_threaded_interpreter.tikz.pdf
 :label: fig:ch4:IT
@@ -238,7 +238,7 @@ gezeigt – mehrere Interpreter-Instruktionen. Würde dann die BNE-Instruktion z
 
 Dieser Prozess wird als *Prädekodierung* bezeichnet und in den folgenden Unterabschnitten näher erläutert.
 > **Prädekodierung**
-Es wird gezeigt, dass Prädekodierungeine effizientere Technik der *Threaded Interpretation* ermöglicht, die sogenannte *Direct Threaded Interpretation*.
+Es wird gezeigt, dass Prädekodierung eine effizientere Technik der *Threaded Interpretation* ermöglicht, die sogenannte *Direct Threaded Interpretation*.
 
 > **Direct Threaded Interpretation**
 
@@ -257,7 +257,7 @@ Die Instruktion `ADDI` könnte direkt durch die Adresse der Interpreter-Routine,
 
 ```{code-block} c
 :label: ch4:fig:predecode
-:caption: Mögliches Format für Prädekodierungvon RISC-V. Wir haben, auch wenn wir versuchen mit Pseudo-Code zu arbeiten, uns hier aber für C entschieden. Eine `struct` ist ein benutzerdefinierter Datentyp, der es ermöglicht, verschiedene Datentypen zusammenzufassen. Jedes Feld in einer `struct` belegt seinen eigenen Speicherbereich, und alle Felder existieren gleichzeitig. Eine `union` ähnelt einer `struct`, hat aber eine entscheidende Unterscheidung: Bei einer `union` teilen sich alle Felder denselben Speicherplatz. Das bedeutet, dass zu einem bestimmten Zeitpunkt nur eines der Felder gültig ist, in diesem Beispiel je nach Befehl B oder I. Die Größe der `union` entspricht der Größe des größten Feldes. Wir gehen von einem System aus, in dem die Adressen in 64 Bit Feldern gespeichert werden.
+:caption: Mögliches Format für Prädekodierung von RISC-V. Wir haben, auch wenn wir versuchen mit Pseudo-Code zu arbeiten, uns hier aber für C entschieden. Eine `struct` ist ein benutzerdefinierter Datentyp, der es ermöglicht, verschiedene Datentypen zusammenzufassen. Jedes Feld in einer `struct` belegt seinen eigenen Speicherbereich, und alle Felder existieren gleichzeitig. Eine `union` ähnelt einer `struct`, hat aber eine entscheidende Unterscheidung: Bei einer `union` teilen sich alle Felder denselben Speicherplatz. Das bedeutet, dass zu einem bestimmten Zeitpunkt nur eines der Felder gültig ist, in diesem Beispiel je nach Befehl B oder I. Die Größe der `union` entspricht der Größe des größten Feldes. Wir gehen von einem System aus, in dem die Adressen in 64 Bit Feldern gespeichert werden.
 struct Code {
     uint64_t addr; // Enthält die Addresse für die Routine
 
@@ -339,7 +339,7 @@ struct x86_instr {
 
     struct {
         char mode;     //  register oder immediate.
-        char regname;  // Reguster nummer
+        char regname;  // Registernummer
         uint64_t immediate;// immediate wert
     }    operandRI;
 };
@@ -365,7 +365,7 @@ Aufbau eines optimierten CISC-Interpreters. Häufige, einfache Routinen haben ei
 
 Dieser optimierte Interpreter leitet zunächst basierend auf dem ersten Instruktionsbyte an eine spezialisierte Routine weiter (alternativ könnten auch zwei Bytes verwendet werden, was eine größere Sprungtabelle erfordert). Die häufigsten und einfacheren Instruktionen werden dann direkt durch spezialisierte Routinen dekodiert. Für komplexere Fälle gibt es separate Interpretationsroutinen, die teilweise gemeinsame Dekodierungslogik für kompliziertere Operationen nutzen.
 
-Sollten das erste Byte ein Präfix sein, werden die Wert durch den Interpreter zwischen gespeichert und die Kontrolle kehrt zur Dispatch-Logik zurück. Später werden die Prefix für die Interpretation der Befehle ausgewertet. Durch diese Implementierung kann eine Sequenz einfacher x86-Instruktionen effizient emuliert werden – ähnlich wie eine äquivalente Sequenz von RISC-Instruktionen.
+Sollten die ersten Bytes Präfixe sein, werden die Werte durch den Interpreter zwischengespeichert und die Kontrolle kehrt zur Dispatch-Logik zurück. Später werden die Präfixe für die Interpretation der Befehle ausgewertet. Durch diese Implementierung kann eine Sequenz einfacher x86-Instruktionen effizient emuliert werden – ähnlich wie eine äquivalente Sequenz von RISC-Instruktionen.
 
 ### Threaded Interpretation für CISC-Architekturen
 
@@ -373,23 +373,23 @@ Erinnern wir uns daran, dass bei der *Threaded Interpretation* der Dekodierungs-
 
 Bei einer *CISC-Architektur* wie **x86** ist die Dekodierung jedoch deutlich komplexer. Würde die aufwendige Dekodierungsroutine  an jede Instruktionsroutine angefügt werden, würde der Interpreter extrem groß werden, ohne einen signifikanten Performancegewinn zu erzielen. Daher sollte eine *Threaded Interpretation für eine CISC-ISA* eine vereinfachte *Decode-and-Dispatch-Routine* – wie oben beschrieben –  für die häufigsten Fälle direkt an jede Instruktionsroutine anhängen. Für komplexe Instruktionen sollte dagegen eine *zentrale Dekodierungsroutine* verwendet werden. Dies führt dazu, dass einfache Instruktionen  direkt miteinander verkettet werden, während komplexe Instruktionen eine zentrale Dekodierung durchlaufen, bevor sie interpretiert werden. Damit entsteht eine *hybride Methode* zwischen der klassischen *Decode-and-Dispatch-Interpretation* und der *Threaded Interpretation*.
 
-> **Herausforderungen bei der Prädekodierungund Direct-Threaded Interpretation für CISC**
+> **Herausforderungen bei der Prädekodierung und Direct-Threaded Interpretation für CISC**
 
 Die Kombination aus *Prädekodierung* und *Direct-Threaded Interpretation* für eine CISC-ISA bringt zwei wesentliche Probleme mit sich:
-1. **Speicherbedarf des Predecoded-Formats:** Ein allgemeines, festes *Predecoded-Format* würde stark der *X86 Instruktionsvorlage* aus der klassischen *Decode-and-Dispatch-Interpretation* ähneln (vgl. Abbildung {ref}`ch4:lst:structx86`). Dies würde zu einem enorm großen Predecoded-Programm führen, bei dem jede Instruktion etwa sechs Wörter belegt.
+1. **Speicherbedarf des Predecoded-Formats:** Ein allgemeines, festes *Predecoded-Format* würde stark der *X86 Instruktionsvorlage* aus der klassischen *Decode-and-Dispatch-Interpretation* ähneln (vgl. Abbildung {ref}`ch4:lst:structx86`). Dies würde zu einem enorm großen Predecoded-Programm führen, bei dem jede Instruktion etwa sechs 32-Bit-Wörter belegt.
    Eine Lösung hier ist die Nutzung weniger, aber spezialisierter *Intermediate-Predecoded-Formate*, die für bestimmte Instruktionstypen optimiert sind.  Alternativ kann eine einzelne *CISC-Instruktion* in mehrere kleinere, einfachere Predecoded-Formen umgewandelt werden – ähnlich der *Binärübersetzung* (Binary Translation) zu einer *RISC-ISA* (dies wird im nächsten Abschnitt behandelt).
 2. **Code-Discovery-Problem:**
-   Ein weiteres wesentliches Problem der Prädekodierungin *CISC-Architekturen* ist die *Erkennung von Instruktionsgrenzen* (*Code Discovery*).
-   Normalerweise erfolgt die Prädekodierungauf einem Programmbinary, bevor die Instruktionen interpretiert werden.    Bei *variabler Instruktionslänge*, wie sie in x86 vorkommt, ist es jedoch nicht immer möglich, das gesamte Binary vorab korrekt zu analysieren und alle Instruktionsgrenzen zu bestimmen. Zudem kann es schwierig sein, *Daten von tatsächlichem Code* zu unterscheiden.
+   Ein weiteres wesentliches Problem der Prädekodierung in *CISC-Architekturen* ist die *Erkennung von Instruktionsgrenzen* (*Code Discovery*).
+   Normalerweise erfolgt die Prädekodierung auf einem Programmbinary, bevor die Instruktionen interpretiert werden.    Bei *variabler Instruktionslänge*, wie sie in x86 vorkommt, ist es jedoch nicht immer möglich, das gesamte Binary vorab korrekt zu analysieren und alle Instruktionsgrenzen zu bestimmen. Zudem kann es schwierig sein, *Daten von tatsächlichem Code* zu unterscheiden.
 
-Das *Code-Discovery-Problem* tritt auch bei der *Binärübersetzung* auf und wird im folgenden Abschnitt detaillierter beschrieben. Aufgrund dieser Herausforderung erfolgt die Prädekodierungeiner klassischen *CISC-ISA* in einem iterativen **Zweistufenprozess**:
+Das *Code-Discovery-Problem* tritt auch bei der *Binärübersetzung* auf und wird im folgenden Abschnitt detaillierter beschrieben. Aufgrund dieser Herausforderung erfolgt die Prädekodierung einer klassischen *CISC-ISA* in einem iterativen **Zweistufenprozess**:
 1. **Einfache Decode-and-Dispatch-Interpretation**, um Instruktionen zu entdecken.
-2. **Prädekodierungin eine Intermediate-Form** und anschließende **Direct-Threaded Interpretation**.
+2. **Prädekodierung in eine Intermediate-Form** und anschließende **Direct-Threaded Interpretation**.
 
 Dieser Ansatz ähnelt den *stufenweisen Emulationsmethoden* mit *Binärübersetzung*, die im nächste Kapitel behandelt werden.
 
 ## Binärübersetzung
-Mit Prädekodierungwerden alle Quellinstruktionen desselben Typs mit derselben Interpretationsroutine ausgeführt. Beispielsweise werden alle Immediate-Addition-Instruktionen, unabhängig von den verwendeten Registern, mit dem Code aus Abbildung {ref}`ch4:fig:addi` ausgeführt. Die Leistung kann erheblich gesteigert werden, indem jeder einzelne Quellbefehl in eine eigene, optimierte Zielcode-Sequenz übersetzt wird. Dieser Prozess der Umwandlung eines Quell-Binärprogramms in ein Ziel-Binärprogramm wird als Binärübersetzung (binary translation) bezeichnet. Abbildung {ref}`ch4:fig:binary1` zeigt ein Beispiel für die binäre Übersetzung einer kurzen x86-64-Programmsequenz in die RISC-V 64 Bit ISA.
+Mit Prädekodierung werden alle Quellinstruktionen desselben Typs mit derselben Interpretationsroutine ausgeführt. Beispielsweise werden alle Immediate-Addition-Instruktionen, unabhängig von den verwendeten Registern, mit dem Code aus Abbildung {ref}`ch4:fig:addi` ausgeführt. Die Leistung kann erheblich gesteigert werden, indem jeder einzelne Quellbefehl in eine eigene, optimierte Zielcode-Sequenz übersetzt wird. Dieser Prozess der Umwandlung eines Quell-Binärprogramms in ein Ziel-Binärprogramm wird als Binärübersetzung (binary translation) bezeichnet. Abbildung {ref}`ch4:fig:binary1` zeigt ein Beispiel für die binäre Übersetzung einer kurzen x86-64-Programmsequenz in die RISC-V 64 Bit ISA.
 
 (ch4:fig:binary1)=
 **Binärübersetzung von x86-64 in RISC-V I64, dargestellt in Assembler X86 erlaubt eine Addition direkt von Speicheradressen, in RISC-V müssen die Operanden in Registern liegen. Dies führt zu mehr Instruktionen. Außerdem müssen zunächst die Werte aus dem Register-Kontextblock in die RISC-V Register geladen werden. In diesem Beispiel liegen die meisten Register im Register-Kontext-Block. Das RISC-V Register s1 zeigt auf diesen Kontext-Block. Mit dem Befehl `ld s4, 0(s1)` wird der erste in diesem Kontextblock geladen, welcher dem X86 Register `rax` entspricht. `ld s4, 24(s1)` dagegen lädt den Wert an dem Offset 24, der `rdx` entspricht (8 Byte pro Register). Das Speicherabbild beginnt an `s2`. Bei RISC-V ist es nicht möglich, den Offset für Speicherbefehl direkt aus einem Register zu lesen. Daher wird, z.B. mit `add s6, s5, s2` zunächst die Speicheradresse berechnet (in S6) und dann direkt darauf zugegriffen.**
@@ -424,7 +424,7 @@ sd s5, 24(s1)   # Speichert den Wert im Register-Block
 addi s3, s3, 4  # Aktualisiere den X86-Programmzähler
 
 ld s4, 0(s1)    # Läd  %rax aus dem Register Block
-addi s4, s5, 4  # Addiert 4 zu dem Wert von %rax
+addi s4, s4, 4  # Addiert 4 zu dem Wert von %rax
 sd s4, 0(s1)    # Speichere den Wert in der Register Map
 addi s3, s3, 4  # Aktualisiere den X86-Programmzähler
 ```
@@ -433,7 +433,7 @@ addi s3, s3, 4  # Aktualisiere den X86-Programmzähler
 :width: 50%
 :label: ch4:fig:prevsueb
 
-Ablauf von Prädekodierungvs. Binärübersetzung
+Ablauf von Prädekodierung vs. Binärübersetzung
 :::
 
 Die architekturspezifischen Registerwerte der x86-Quellinstruktionen werden in einem Register-Kontextblock im Speicher abgelegt und in die Register der Zielarchitektur (RISC-V) geladen. Einige der Zielregister sind dauerhaft bestimmten wichtigen und häufig genutzten Ressourcen der Quellarchitektur zugewiesen. Beispielsweise zeigt s1 auf den Register-Kontextblock, s2 auf das Speicherabbild der Quellarchitektur, und der Programmzähler wird in s3 gehalten. Die Zuordnung von Quellregistern zu Zielregistern, wie im Fall des Programmzählers, ist ein anschauliches Beispiel für das Abbilden vom einem  Gast- in den Host-Zustand, ein grundlegendes Element der Virtualisierung.
@@ -470,18 +470,18 @@ addi t1, s4, 4  # Addiert erneut 4 zu s4 (rax)
 add t1, t1, s2  # Addiert s2 und t1 (rax+4)
 sd s7, 0(t1)    # speichert den Wert an der Adresse t1
 addi s4,s4,4    # addiert 4 zu s4 (rax)
-addi r3,r3,12   # erhöht den Programmzähler
+addi s3,s3,12   # erhöht den Programmzähler
 ```
 
 ### Das Code-Discovery Problem
 
 > **Statische Prädekodierung und Übersetzen**
 
-Aus der vorangegangenen Diskussion könnte man ableiten, dass es einfach möglich ist, ein Programm vollständig zu prädekodieren oder binär zu übersetzen, bevor die Emulation beginnt. Dies wird als statische Prädekodierungoder statische Übersetzung bezeichnet, da nur statische (vor der Ausführung bekannte) Programminformationen verwendet werden. In vielen Fällen ist eine solche statische Methode jedoch schwierig oder sogar unmöglich umzusetzen.
+Aus der vorangegangenen Diskussion könnte man ableiten, dass es einfach möglich ist, ein Programm vollständig zu prädekodieren oder binär zu übersetzen, bevor die Emulation beginnt. Dies wird als statische Prädekodierung oder statische Übersetzung bezeichnet, da nur statische (vor der Ausführung bekannte) Programminformationen verwendet werden. In vielen Fällen ist eine solche statische Methode jedoch schwierig oder sogar unmöglich umzusetzen.
 
 Man könnte annehmen, dass Compiler und Linker Instruktionen stets zusammenhängend und getrennt von Daten platzieren. Dies ist jedoch nicht immer der Fall. Manche Compiler (und auch Assembler-Programmiererinnen und Programmierer) mischen Daten mit Code. Beispielsweise kann ein Compiler eine (schreibgeschützte) Maske einbetten, die speichert, welche Register für einen Prozeduraufrufer gesichert wurden.  Zudem können Compiler ungenutzte Bytes in den Instruktionsstrom einfügen, um Sprungziele auf Wort- oder Cachezeilengrenzen auszurichten und so die Leistung zu optimieren. Unabhängig vom Grund für die Vermischung von Code und Daten erschwert dies die statische Identifikation aller Startpunkte von Instruktionssequenzen in einem Speicherbereich.
 
-Betrachten wir dazu folgendes Szenario: Eine Sequenz von Instruktionen wird übersetzt und eine (Register-)indirekte Sprunganweisung tritt auf. Das Ziel eines solchen Sprungs wird in einem Register gehalten. Mit statischem Prädekodierungoder statischer Übersetzung ist es problematisch (oder praktisch unmöglich), den Registerinhalt und somit das Ziel des Sprungs zu bestimmen, da das Register seinen Wert erst zur Laufzeit erhält. Wird dennoch versucht, die direkt nach dem Sprung liegenden Instruktionen zu prädekodieren oder zu übersetzen, gibt es keine Garantie, dass sich an diesen Speicherstellen tatsächlich gültige Instruktionen befinden. In manchen Fällen kann eine weitergehende Analyse des Codes zeigen, dass eine bestimmte Speicherstelle eine gültige Instruktion enthält, doch solche Analysen sind nicht immer möglich oder verfügbar.
+Betrachten wir dazu folgendes Szenario: Eine Sequenz von Instruktionen wird übersetzt und eine (Register-)indirekte Sprunganweisung tritt auf. Das Ziel eines solchen Sprungs wird in einem Register gehalten. Mit statischer Prädekodierung oder statischer Übersetzung ist es problematisch (oder praktisch unmöglich), den Registerinhalt und somit das Ziel des Sprungs zu bestimmen, da das Register seinen Wert erst zur Laufzeit erhält. Wird dennoch versucht, die direkt nach dem Sprung liegenden Instruktionen zu prädekodieren oder zu übersetzen, gibt es keine Garantie, dass sich an diesen Speicherstellen tatsächlich gültige Instruktionen befinden. In manchen Fällen kann eine weitergehende Analyse des Codes zeigen, dass eine bestimmte Speicherstelle eine gültige Instruktion enthält, doch solche Analysen sind nicht immer möglich oder verfügbar.
 
 Dazu kommt ein weiteres Problem  für CISC-ISAs wie IA-32 oder x86-64. Bei diesen haben Instruktionen variable Längen. Dadurch können Instruktionssequenzen an beliebigen Byte-Grenzen beginnen, anstatt an Wortgrenzen wie in typischen RISC-Architekturen. Selbst wenn feststeht, dass eine Speicherstelle Teil eines Codebereichs ist, ist es in einer CISC-ISA oft schwierig zu bestimmen, ob ein bestimmtes Byte den Beginn einer neuen Instruktion darstellt.
 
@@ -724,7 +724,7 @@ Bislang haben wir mehrere, allerdings kleine Beispiele zur Emulation von Befehls
    Wenn die Ziel-ISA über signifikant mehr Register als die Quell-ISA verfügt, können all diese Funktionen problemlos abgedeckt werden. Beispielsweise können beim Emulieren einer IA-32-Architektur auf einer RISC-Architektur mit 32 Registern, wie dem PowerPC oder RISC-V, sämtliche allgemeinen Register der IA-32 sowie einige Spezialregister (z. B. der Program Counter), direkt auf Zielregister abgebildet werden. Zudem bleiben genügend Register frei, um auf den Registerkontextblock und das Speicherabbild zu verweisen sowie temporäre Berechnungen durchzuführen.
    In anderen Fällen kann es vorkommen, dass nicht genügend Register in der Ziel-ISA vorhanden sind, um alle oben genannten Funktionen zu erfüllen. So verfügt der x86-64 Befehlssatz über acht zusätzliche allgemein verwendbare Register, was eine Abbildung auf RISC-V schon schwieriger macht. Es wird besonders dann problematisch, wenn die Quell- und Ziel-ISA eine ähnliche Anzahl an allgemeinen Registern besitzen. In solchen Situationen muss die Nutzung der Zielregister besonders sorgfältig verwaltet werden:
 - Zwei Register werden benötigt, um auf den Registerkontextblock und das Speicherabbild zu zeigen, da diese während der Emulation häufig verwendet werden.
-- Ein weiteres Zielregister sollte dem Program Counter zugewiesen werden. Falls Interpretation verwendet wird, sollte das Zielregister als Speicher für den aktuellen Programmzähler der Quell-ISA  dienen.  Falls binäre Übersetzung oder Prädekodierunggenutzt wird, kann ein weiteres Register den Zielprogrammzähler speichern.
+- Ein weiteres Zielregister sollte dem Program Counter zugewiesen werden. Falls Interpretation verwendet wird, sollte das Zielregister als Speicher für den aktuellen Programmzähler der Quell-ISA  dienen.  Falls binäre Übersetzung oder Prädekodierung genutzt wird, kann ein weiteres Register den Zielprogrammzähler speichern.
 - Falls die Quell-ISA einen Stack-Zeiger, Status-Register oder andere häufig genutzte Spezialregister besitzt, sollten auch dafür Zielregister reserviert werden.
   Nach der Zuweisung von Zielregistern für die wichtigsten oder leistungskritischen Ressourcen der Quell-ISA muss der Emulationsmanager die verbleibenden allgemeinen Zielregister verwalten:
 - Falls *Interpretation* genutzt wird, können die verbleibenden Register als temporäre Register für den Interpreter verwendet werden.
@@ -832,7 +832,7 @@ Dies lässt sich jedoch nur mit folgenden Einschränkungen realisieren:
 Der CPU-Zustand muss konstant bleiben (z. B. ein direkter Sprung, kein indirekter Sprung) und der direkte Sprung darf nicht über eine Speicherseiten-Grenze hinausgehen, da sich Speicherzuordnungen ändern können.
 
 ### Interpretation in QEMU
-Auch wenn QEMU vor allem mit Binärübersetzung arbeitet, gibt es auch einen Interpreter. Dieser kann dann eingesetzt werden, wenn es für eine Host-Architektur noch keinen Übersetzer von TCG in diese Zielarchitektur gibt. In diese Fall kann der *tiny code interpreter* (TCI) verwendet werden, um diesem Code zu interpretieren. Allerdings muss es in diesem Fall möglich sein, den C-Code, in dem  TCG und TCI geschrieben sind, auf die Zielarchitektur zu kompilieren. Man kann in diesem Fall also von einem Prädekodierungin die TCG Zwischensprache Sprechen.
+Auch wenn QEMU vor allem mit Binärübersetzung arbeitet, gibt es auch einen Interpreter. Dieser kann dann eingesetzt werden, wenn es für eine Host-Architektur noch keinen Übersetzer von TCG in diese Zielarchitektur gibt. In diese Fall kann der *tiny code interpreter* (TCI) verwendet werden, um diesem Code zu interpretieren. Allerdings muss es in diesem Fall möglich sein, den C-Code, in dem  TCG und TCI geschrieben sind, auf die Zielarchitektur zu kompilieren. Man kann in diesem Fall also von einer Prädekodierung in die TCG Zwischensprache Sprechen.
 
 Nach diesem Kapitel sollten sie Grundlegend verstehen, wie eine Emulation abläuft. Eine Emulation alleine genügt aber noch nicht, um ein Gast-Programm vollständig auf einem anderen Host laufen zu lassen. Hier sind weitere Bestandteile notwendig, die wir im nächsten Kapitel diskutieren werden.
 
@@ -845,7 +845,7 @@ Dieser Befehl vergleicht den Wert eines Registers mit einem unmittelbaren (immed
 [^6]: Register-Instruktionen haben i.d.R. als Parameter drei Register, zwei Quellregister und ein Zielregister.
 [^7]: nicht alle Opcodes sind im Basis-RISC-V Satz vergeben
 [^8]: Tatsächlich verbergen sich hinter dem Opcode `0x13` im Basisbefehlssatz von RISC-V alle Immediate-Instruktionen.
-[^9]: Unter einem Register indirekten Sprung versteht meinen Sprung, dessen Ziel in einem Register steht. Bei Funktionsaufrufen wird die Rücksprungadresse i.d.R. in einem speziellen Register gespeichert
+[^9]: Unter einem Register indirekten Sprung versteht man einen Sprung, dessen Ziel in einem Register steht. Bei Funktionsaufrufen wird die Rücksprungadresse i.d.R. in einem speziellen Register gespeichert
 [^10]: Auch wenn ARM -- eine andere RISC-Architektur-- in Mobilgeräten und zunehmend auch in PCs zu finden ist
 [^11]: Mit Vektoroperationen sind sogenannte SIMD-Instruktionen bei neuen Prozessoren gemeint, bei denen eine Instruktion auf viele Daten angewendet wird,
 [^12]: In X86 werden/wurden diese Register bei Speichersegementierung verwendet, um die tatsächliche Speicheradresse zu berechnen. SS steht dabei für Stack Segment, DS für Data Segment und ES für Extra Segment, das vom Programm gesetzt werden kann. Da heute Segmentierung nicht mehr oft verwendet wird, sind diese Register oft auf Null gesetzt.
