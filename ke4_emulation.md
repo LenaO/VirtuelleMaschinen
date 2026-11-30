@@ -360,7 +360,7 @@ Ein effizienterer Interpreter kann nach dem Prinzip *den häufigsten Fall beschl
 :width: 85%
 :label: ch4:fig:CISCFAST
 
-Aufbau eines optimierten CISC-Interpreters. Häufige, einfache Routinen haben einen schnellen Ablauf. Werden Prefixe verwendet, wird die Schleife zwei mal durchlaufen: Einmal, um passende Flags zu setzen, einmal um die enstprechende Instruktion zu decodieren
+Aufbau eines optimierten CISC-Interpreters. Häufige, einfache Routinen haben einen schnellen Ablauf. Werden Prefixe verwendet, wird die Schleife zwei mal durchlaufen: Einmal, um passende Flags zu setzen, einmal um die  enstprechende Instruktion zu decodieren
 :::
 
 Dieser optimierte Interpreter leitet zunächst basierend auf dem ersten Instruktionsbyte an eine spezialisierte Routine weiter (alternativ könnten auch zwei Bytes verwendet werden, was eine größere Sprungtabelle erfordert). Die häufigsten und einfacheren Instruktionen werden dann direkt durch spezialisierte Routinen dekodiert. Für komplexere Fälle gibt es separate Interpretationsroutinen, die teilweise gemeinsame Dekodierungslogik für kompliziertere Operationen nutzen.

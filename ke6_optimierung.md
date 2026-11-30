@@ -83,7 +83,7 @@ Das Konzept der stufenweisen Emulation basiert auf einem Kompromiss zwischen sch
 :::{figure} Bilder/stufenweise.drawio.pdf
 :label: ch6:fig:stufenweiseOpt
 
-Ein stufenweises Optimierungssystem von einfacher Interpretation über die binärer Übersetzung hin zu hoch optimierten übersetzten Blöcken
+Ein stufenweises Optimierungssystem von einfacher Interpretation über die binärer Übersetzung  hin zu hoch optimierten übersetzten Blöcken
 :::
 
 Abbildung {ref}`ch6:fig:stufenweiseOpt` illustriert ein Beispiel mit drei Stufen:
@@ -153,7 +153,8 @@ Weitere Arten von Profildaten können eingesetzt werden, um gezielte Optimierung
 :width: 90%
 :label: ch6:fig:knotenkanten
 
-Profilbildung angewandt auf ein Kontrollflussdiagramm. Kästchen (Knoten) stellen Basisblöcke dar, und Pfeile (Kanten) zeigen Kontrollübergänge an. (a) Ein Basisblockprofil (oder Knotenprofil); (b) ein Kantenprofil.
+Profilbildung angewandt auf ein Kontrollflussdiagramm. Kästchen (Knoten) stellen Basisblöcke dar, und Pfeile
+(Kanten) zeigen Kontrollübergänge an. (a) Ein Basisblockprofil (oder Knotenprofil); (b) ein Kantenprofil.
 :::
 
 Die beiden zuerst genannten Arten der Profildaten sind nahezu universell in dynamischen Übersetzungs- und Optimierungssystemen im Einsatz und sollen daher näher erläutert werden. Abbildung {ref}`ch6:fig:knotenkanten` zeigt den Kontrollflussgraphen (*control flow graph*) eines Programms. Dieser Graph besteht aus Knoten, die den Basisblöcken des Programms entsprechen, sowie Kanten, die die Basisblöcke miteinander verbinden und den Kontrollfluss durch Verzweigungen und Sprünge darstellen. In der Abbildung endet der Basisblock A mit einer bedingten Verzweigung; ein Pfad dieser Verzweigung, wenn die Verzweigung nicht genommen wird (*Fallthrough-Pfad*), führt zu Basisblock B, während die genommene Verzweigung zu Basisblock C führt.

@@ -132,7 +132,8 @@ Nach der Zustandsabbildung kann die entsprechende Daten- oder Codeadresse jedoch
 :width: 80%
 :label: ch5:fig:softwareTrans
 
-Emulation der Speicheradressarchitektur über eine softwareimplementierte Adressübersetzung Tabelle.
+Emulation der Speicheradressarchitektur über eine softwareimplementierte Adressübersetzung
+Tabelle.
 :::
 
 Die flexibelste Methode  verwendet Software-Übersetzungstabellen, wie in Abbildung {ref}`ch5:fig:softwareTrans` dargestellt. Ähnlich wie bei herkömmlichen Seitentabellen ermöglichen diese Tabellen, dass Gast-Speicherblöcke nicht zusammenhängend im Host-Adressraum abgebildet werden. Jeder Gast-Speicherblock kann einem vielfachen der Host-Seitengröße entsprechen. Die Übersetzung erfolgt über eine Tabellenabfrage.
@@ -140,7 +141,9 @@ Die flexibelste Methode  verwendet Software-Übersetzungstabellen, wie in Abbild
 :::{figure} Bilder/softwareTrans2.drawio.pdf
 :label: ch5:fig:softwareTrans2
 
-Zuordnung eines Gastadressraums zu einem Bereich des Hostspeichers. Die Laufzeitsoftware verwaltet den Bereich des Host-Adressraums in ähnlicher Weise wie das Host-Betriebssystem seinen realen Speicher verwaltet.
+Zuordnung eines Gastadressraums zu einem Bereich des Hostspeichers. Die Laufzeitsoftware
+verwaltet den Bereich des Host-Adressraums in ähnlicher Weise wie das Host-Betriebssystem seinen realen Speicher
+verwaltet.
 :::
 
 Abbildung {ref}`ch5:lst:uebrerstung` zeigt beispielsweise eine Ladeinstruktion, die mithilfe einer Software-Übersetzungstabelle emuliert wird. Hier werden Speicherblöcke als 64 KB groß angenommen. Die Laufzeitumgebung verwaltet die Übersetzungstabelle und speichert ihre Basisadresse in einem Hostregister (z.  B. a1). Um auf Speicher zuzugreifen, wird die Gastadresse um 16 Bit verschoben, um die Blocknummer zu bestimmen, die dann zur Suche der entsprechenden Hostadresse in der Tabelle verwendet wird.
@@ -185,7 +188,9 @@ Während softwaregesteuerte Abbildungsmethoden Kompatibilität und Flexibilität
 :::{figure} Bilder/hwtrans.drawio.pdf
 :label: ch5:fig:hwtrans
 
-Direkte Abbildung eines Gastadressraums in den Raum des Hosts. (a) wenn die Gastadressen um eine Konstante im Speicherbereich des Hosts versetzt sind; b) wenn die Gastadressen an denselben Stellen im Speicherbereich des Hosts platziert sind
+Direkte Abbildung eines Gastadressraums in den Raum des Hosts. (a) wenn die Gastadressen
+um eine Konstante im Speicherbereich des Hosts versetzt sind; b) wenn die Gastadressen an denselben
+Stellen im Speicherbereich des Hosts platziert sind
 :::
 
 Direkte Abbildungsmethoden ermöglichen eine eins-zu-eins-Übersetzung von Lade- und Speicherinstruktionen und verbessern die Leistung erheblich. Sie erfordern jedoch einen ausreichend großen Host-Adressraum, um sowohl den Gast-Speicher als auch Laufzeitdaten unterzubringen.
