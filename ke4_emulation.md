@@ -113,9 +113,9 @@ Dies alles muss beim Decodieren beachtet werden.
 
 Es gibt verschiedene Möglichkeiten, das Dekodieren zu implementieren. Eine Möglichkeit wäre, eine große `if`- oder `switch`-Fallunterscheidung zu implementieren, die zunächst den richtigen Opcode filtert und dann nach den jeweiligen `funcN-`Werten  unterscheidet. Die ist zum Beispiel in Abbildung {ref}`ch4:fig:decodierung` dargestellt. [^7].
 
-```{code-block} text
+```{code-block} c
 :label: ch4:fig:decodierung
-:caption: Beispiel zur Dekodierung der Funktionen mit `if`- und `switch` Anweisungen. Um alle möglichen Instruktionen abzufragen, sind sehr viele Verschachtelte Abfragen notwendig. `ADDI, SLLI, (.. )` sind Zeiger  auf die entsprechende Routine
+:caption: Beispiel zur Dekodierung der Funktionen mit `if`- und `switch` Anweisungen. Um alle möglichen Instruktionen abzufragen, sind sehr viele Verschachtelte Abfragen notwendig. `ADDI, SLLI, (.. )` sind Zeiger auf die entsprechende Routine
 switch(opcode)
     ...
     case 0x13:
@@ -147,7 +147,7 @@ switch(opcode)
 
 Eine alternative Implementierung könnte darin bestehen, dass in der Funktion `fetch_decode_inst` zunächst nur der Opcode aufgelöst wird. Die tatsächliche Interpretation der `funct`-Felder könnte dann in der jeweiligen Interpreter-Routine des Opcodes stattfinden. Statt eine spezifische Funktion wie `ADDI` zu implementieren, wie im Beispiel in Abbildung {ref}`fig:ch4:DaD`, würde man dann z.B. eine allgemeine `Immediate-Instruktionen`-Funktion implementieren. [^8] Für diese Befehle sind die Parameter alle gleich, was das Extrahieren der Werte erleichtert. Eine mögliche Implementierung ist in Abbildung {ref}`ch4:fig:imm` dargestellt.
 
-```{code-block} text
+```{code-block} c
 :label: ch4:fig:imm
 :caption: Beispiel einer Immediate-Interpreter-Funktion. PC entspricht dem Programmzähler. `Params` sind hier die verbleibenden 25 Bit des Befehls, wenn der Opcode abzogen wurde. Mit `extract_bits` werden die entsprechenden Bits (inklusive der übergebenen Werte) extrahiert. Über `regs[index]` kann dann auf die im Kontextblock gespeicherten Registerwerte zugegriffen werden.
 function IMMEDIATE(params, pc)
@@ -181,7 +181,7 @@ end function
 
 Eine solche Implementierung hat den Vorteil, dass für das Auffinden der richtigen Interpreter-Routine eine einfache Mapping-Tabelle verwendet werden kann, wie sie z.B. in Abbildung {ref}`ch4:fig:map` dargestellt ist. In einer solchen Tabelle würde dann für jeden Opcode ein Zeiger auf die entsprechende Interpreter-Routine stehen.
 
-```{code-block} text
+```{code-block} python
 :label: ch4:fig:map
 :caption: Beispiel einer Tabelle, welche einen Opcode auf einen Funktionspointer Abbildet. Wir haben hier die Python-Darstellung verwendet, um die Idee verständlich zu machen. In einer Sprache wie C würde man wahrscheinlich ein Array aus Funktionszeigern und eine ENUM-Struktur zum Auffinden der richtigen Funktion verwenden.
 opcode_mapping = {
@@ -195,7 +195,7 @@ opcode_mapping = {
 
 Die `fetch_decode_inst` könnte in diesem Fall sehr einfach durch eine Abfrage in der Abbildungstabelle implementiert werden, wie in Abbildung {ref}`ch4:fig:fetch2` dargestellt.
 
-```{code-block} text
+```{code-block} python
 :label: ch4:fig:fetch2
 :caption: Beispiel Abfragen des in der Lookup-Tabelle
 ...
@@ -255,11 +255,9 @@ Im ersten Schritt der Prädekodierung könnte man die Instruktionen in eine lesb
 Wenn der Code einmal in dieser Form vorliegt, können wir noch weiter gehen.
 Die Instruktion `ADDI` könnte direkt durch die Adresse der Interpreter-Routine, welche die Addition durchführt, ersetzt werden. Dies erspart bei der späteren Interpretation das Nachschlagen in der Tabelle, um die Zuordnung zwischen Instruktion und Interpreter-Routine herzustellen. In den ersten Bytes ist die Adresse der Routine gespeichert, in den folgenden die dekodierten Parameter. Der predkodierte Code wird dadurch zwar deutlich größer ist aber einfacher zu interpretieren. Eine mögliche Codierung der Daten ist in Abbildung {ref}`ch4:fig:predecode` dargestellt.
 
-```{code-block} text
+```{code-block} c
 :label: ch4:fig:predecode
-:caption: Mögliches Format für Prädekodierungvon RISC-V.
-
-Wir haben, auch wenn wir versuchen mit Pseudo-Code zu arbeiten, uns hier aber für C entschieden. Eine `struct` ist ein benutzerdefinierter Datentyp, der es ermöglicht, verschiedene Datentypen zusammenzufassen. Jedes Feld in einer `struct` belegt seinen eigenen Speicherbereich, und alle Felder existieren gleichzeitig. Eine `union` ähnelt einer `struct`, hat aber eine entscheidende Unterscheidung: Bei einer  `union` teilen sich alle Felder denselben Speicherplatz. Das bedeutet, dass zu einem bestimmten Zeitpunkt nur eines der Felder gültig ist, in diesem Beispiel je nach Befehl B oder I.  Die Größe der `union` entspricht der Größe des größten Feldes. Wir gehen von einem System aus, in dem die Adressen in 64 Bit Feldern gespeichert werden.
+:caption: Mögliches Format für Prädekodierungvon RISC-V. Wir haben, auch wenn wir versuchen mit Pseudo-Code zu arbeiten, uns hier aber für C entschieden. Eine `struct` ist ein benutzerdefinierter Datentyp, der es ermöglicht, verschiedene Datentypen zusammenzufassen. Jedes Feld in einer `struct` belegt seinen eigenen Speicherbereich, und alle Felder existieren gleichzeitig. Eine `union` ähnelt einer `struct`, hat aber eine entscheidende Unterscheidung: Bei einer `union` teilen sich alle Felder denselben Speicherplatz. Das bedeutet, dass zu einem bestimmten Zeitpunkt nur eines der Felder gültig ist, in diesem Beispiel je nach Befehl B oder I. Die Größe der `union` entspricht der Größe des größten Feldes. Wir gehen von einem System aus, in dem die Adressen in 64 Bit Feldern gespeichert werden.
 struct Code {
     uint64_t addr; // Enthält die Addresse für die Routine
 
@@ -288,7 +286,7 @@ struct Code {
 
 Eine mögliche Implementierung der ADDI-Routine, welche auf die Code-Darstellung von {ref}`ch4:fig:predecode`  zu greift, ist in Abbildung {ref}`ch4:fig:addi` dargestellt. Wie wir sehen, ist in diesem Fall kein Nachschlagen  in einer Tabelle mehr notwendig und die Interpreterroutine wird deutlich einfacher zu implementieren. Am Ende der Routine wird die folgende Routine geholt und die Funktion direkt aufgerufen.
 
-```{code-block} text
+```{code-block} c
 :label: ch4:fig:addi
 :caption: ADDI Instruktion in der Direct Threaded Interpretation. Mit "next" wird die nächste Routine bezeichnet, die dann direkt aufgerufen wird, PC der Programmzähler
 function ADDI(params, pc)
@@ -318,7 +316,7 @@ Obwohl es den Anschein hat, dass ein Befehl länger als 15 Bytes sein könnte, k
 
 Aufgrund der vielen Variationen der Befehlsformate sowie der Anwesenheit oder Abwesenheit bestimmter Felder (je nach den Werten in anderen Feldern) kann ein einfacher Ansatz zur Interpretation einer CISC-ISA, insbesondere der x86-64 ISA (und des Vorgängers IA-32), darin bestehen, die  Interpretation in zwei Hauptphasen zu unterteilen: In der ersten Phase werden die verschiedenen Instruktionsfelder gescannt und dekodiert. Dabei werden die Felder in einer allgemeinen Instruktionschablone ausgefüllt, die im Wesentlichen eine Obermenge der möglichen Instruktionsoptionen abbildet. Anschließend erfolgt ein Dispatch-Schritt, der zu jeweils den Routinen springt, die auf den jeweiligen Instruktionstyp spezialisiert sind. Diese Routinen emulieren die spezifizierte Instruktion, indem sie bei Bedarf Werte aus den relevanten Feldern der Instruktionsschablone lesen. In Abbildung {ref}`ch4:lst:structx86` ist eine mögliche Schablone für einen x86 Befehl gezeigt.
 
-```{code-block} text
+```{code-block} c
 :label: ch4:lst:structx86
 :caption: Struktur, um einen x86-Befehl zu speichern
 struct x86_instr {
@@ -362,7 +360,7 @@ Ein effizienterer Interpreter kann nach dem Prinzip *den häufigsten Fall beschl
 :width: 85%
 :label: ch4:fig:CISCFAST
 
-Aufbau eines optimierten CISC-Interpreters. Häufige, einfache Routinen haben einen schnellen Ablauf. Werden Prefixe verwendet, wird die Schleife zwei mal durchlaufen: Einmal, um passende Flags zu setzen, einmal um die  enstprechende Instruktion zu decodieren
+Aufbau eines optimierten CISC-Interpreters. Häufige, einfache Routinen haben einen schnellen Ablauf. Werden Prefixe verwendet, wird die Schleife zwei mal durchlaufen: Einmal, um passende Flags zu setzen, einmal um die enstprechende Instruktion zu decodieren
 :::
 
 Dieser optimierte Interpreter leitet zunächst basierend auf dem ersten Instruktionsbyte an eine spezialisierte Routine weiter (alternativ könnten auch zwei Bytes verwendet werden, was eine größere Sprungtabelle erfordert). Die häufigsten und einfacheren Instruktionen werden dann direkt durch spezialisierte Routinen dekodiert. Für komplexere Fälle gibt es separate Interpretationsroutinen, die teilweise gemeinsame Dekodierungslogik für kompliziertere Operationen nutzen.
@@ -394,11 +392,9 @@ Dieser Ansatz ähnelt den *stufenweisen Emulationsmethoden* mit *Binärübersetz
 Mit Prädekodierungwerden alle Quellinstruktionen desselben Typs mit derselben Interpretationsroutine ausgeführt. Beispielsweise werden alle Immediate-Addition-Instruktionen, unabhängig von den verwendeten Registern, mit dem Code aus Abbildung {ref}`ch4:fig:addi` ausgeführt. Die Leistung kann erheblich gesteigert werden, indem jeder einzelne Quellbefehl in eine eigene, optimierte Zielcode-Sequenz übersetzt wird. Dieser Prozess der Umwandlung eines Quell-Binärprogramms in ein Ziel-Binärprogramm wird als Binärübersetzung (binary translation) bezeichnet. Abbildung {ref}`ch4:fig:binary1` zeigt ein Beispiel für die binäre Übersetzung einer kurzen x86-64-Programmsequenz in die RISC-V 64 Bit ISA.
 
 (ch4:fig:binary1)=
-**Binärübersetzung von x86-64  in RISC-V I64, dargestellt in Assembler
-X86 erlaubt eine Addition direkt von Speicheradressen, in RISC-V müssen die Operanden in Registern liegen. Dies führt zu mehr Instruktionen. Außerdem müssen zunächst die Werte aus dem Register-Kontextblock in die RISC-V Register geladen werden.
-In diesem Beispiel liegen die meisten Register im Register-Kontext-Block. Das RISC-V Register s1 zeigt auf diesen Kontext-Block. Mit dem Befehl `ld s4, 0(s1)` wird der erste in diesem Kontextblock geladen, welcher dem X86 Register `rax` entspricht. `ld s4, 24(s1)` dagegen lädt den Wert an dem Offset 24, der `rdx` entspricht (8 Byte pro Register).  Das Speicherabbild beginnt  an `s2`. Bei RISC-V ist es nicht möglich, den Offset für Speicherbefehl direkt aus einem Register zu lesen. Daher wird, z.B. mit `add s6, s5, s2` zunächst die Speicheradresse berechnet (in S6) und dann direkt darauf zugegriffen.**
+**Binärübersetzung von x86-64 in RISC-V I64, dargestellt in Assembler X86 erlaubt eine Addition direkt von Speicheradressen, in RISC-V müssen die Operanden in Registern liegen. Dies führt zu mehr Instruktionen. Außerdem müssen zunächst die Werte aus dem Register-Kontextblock in die RISC-V Register geladen werden. In diesem Beispiel liegen die meisten Register im Register-Kontext-Block. Das RISC-V Register s1 zeigt auf diesen Kontext-Block. Mit dem Befehl `ld s4, 0(s1)` wird der erste in diesem Kontextblock geladen, welcher dem X86 Register `rax` entspricht. `ld s4, 24(s1)` dagegen lädt den Wert an dem Offset 24, der `rdx` entspricht (8 Byte pro Register). Das Speicherabbild beginnt an `s2`. Bei RISC-V ist es nicht möglich, den Offset für Speicherbefehl direkt aus einem Register zu lesen. Daher wird, z.B. mit `add s6, s5, s2` zunächst die Speicheradresse berechnet (in S6) und dann direkt darauf zugegriffen.**
 
-```{code-block} text
+```{code-block} x86asm
 addq %rdx, 4(%rax)  # Addiere den Wert von %rdx
                     # zu der Speicherstelle [rax + 4]
 movq 4(%rax), %rdx  # Lade den Wert von [rax + 4]
@@ -406,7 +402,7 @@ movq 4(%rax), %rdx  # Lade den Wert von [rax + 4]
 addq $4, %rax       # Erhöhe %rax um 4
 ```
 
-```{code-block} text
+```{code-block} mipsasm
 s1: Zeigt auf den X86- Register Context Block
 s2: Zeigt auf das x86- Speicher- abblild
 s3: Speichert den X86 Programmcounter
@@ -457,7 +453,7 @@ Abbildung {ref}`ch4:fig:binary2` illustriert ein erweiterte Status-Abbildung und
 
 Die binäre Übersetzung mit Register-Zustandsabbildung wie in Abbildung {ref}`ch4:fig:binary2` dargestellt, ermöglicht es, die drei x86-64-Befehle aus Abbildung {ref}`ch4:fig:binary1` in neun RISC-V-Befehle zu übersetzen,  von denen nur einer die Aktualisierung des Quell-Programmzählers betrifft. Die Geschwindigkeit der Ausführung des übersetzten Codes nähert sich nun der des ursprünglichen Quellcodes an. Darüber hinaus kann diese Sequenz durch Optimierungen weiter verkürzt werden, so kann die zweite Ausführung von `addi t1,s4,4` und das anschließende berechnen der Adresse entfernt werden.
 
-```{code-block} text
+```{code-block} mipsasm
 :label: ch4:fig:binary2
 :caption: Optimierte Binäre Übersetzung. Durch das Abbilden der Register rax und rdx auf RISC-V Architektur-Register kann das Laden der Registerwerte aus dem Speicher entfallen. Außerdem werden nun alle drei Befehle gemeinsam übersetzt, so dass der Programcounter nur einmal erhöht werden muss.
 s1: Zeigt auf den X86- Register Context Block
@@ -513,13 +509,13 @@ Zusammenfassend lässt sich sagen, dass in realem Code mit konventionellen ISAs,
 (ch4:code:codelocation)=
 **Übersetzung von X86-64 nach RISC-V, diese Übersetzung funktioniert nicht, da der Wert an dem Sprung die SPC und nicht der TPC ist**
 
-```{code-block} text
+```{code-block} x86asm
 movq 8(%rsp), %rax  # Lade die Adresse in %rax (aus dem Speicher)
 jmp  %rax           # Springe an die Adresse
 
 ```
 
-```{code-block} text
+```{code-block} mipsasm
 addi t2, s1, 8  # Berechne die Addresse in t1
 ld t1, 0(t2)    # Lade den wert an t2 in t1
 jr t1           # Springe zu der Addresse in t1
@@ -550,7 +546,7 @@ Der Interpreter wird hier benötigt um nachzuvollziehen, was die Instruktionen e
 Die Ausgabe des Interpreters dient als Eingabe für den Übersetzer. Um das zu verstehen, wollen wir uns noch einmal das Beispiel {ref}`ch4:fig:binary1` vom Beginn dieses Abschnitts betrachten.
 Die erste Instruktion lautet dort `addq %rdx, 4(%rax)`. Dieser x86-64 Befehl wird verwendet, um eine Addition durchzuführen. Er arbeitet mit Quad-Wörtern (64 Bit).  Der Befehl existiert in verschiedenen Varianten, je nachdem ob der Befehl nur auf Registern oder auch im Speicher arbeitet. Bei der im Beispiel verwendeten Variante handelt es sich um die *Register + Speicher* Variante, welche zu einem Wert im Speicher einen Wert aus einem Register addiert. Würde man für diese Instruktion eine Interpreter-Routine in RISC-V Assembler schreiben, sähe diese ungefähr so aus, wie in Abbildung {ref}`ch4:x86Interpreter` dargestellt:
 
-```{code-block} text
+```{code-block} mipsasm
 :label: ch4:x86Interpreter
 :caption: Interpreterroutine für den `addq` Befehl mit Register+Speicher in RISC-V Assembler.
 s1: Zeigt auf den X86- Register Context Block
@@ -590,7 +586,7 @@ Die Übersetzung erfolgt in der Regel blockweise, wobei als natürliche Überset
 Dies klingt zunächst sehr ähnlich,  das Beispiel in den Abbildungen {ref}`ch4:code:staticB` und {ref}`ch4:code:dynamicB`
 veranschaulicht den Unterschied.
 
-```{code-block} text
+```{code-block} mipsasm
 :label: ch4:code:staticB
 :caption: Aufteilung in statische Basisblöcke
         add t0, t1, t2
@@ -617,7 +613,7 @@ skip:   add s2, s1, t5      Block 4
 
 Dynamische Basisblöcke sind in der Regel größer als statische Basisblöcke. Dieselbe statische Instruktion kann in mehreren dynamischen Basisblöcken enthalten sein.  Dabei sollte klar sein, dass diese Darstellung nur der Veranschaulichung dient. Bei der tatsächlichen Übersetzung haben wir es nicht mit Assembler-Code zu tun in dem Label angegeben sind,  sondern mit einem Binärprogramm, also einer Sammlung von Bytes. Die in Abbildung {ref}`ch4:code:staticB` und {ref}`ch4:code:dynamicB` dargestellten Sprungziele (`loop, skip`) existieren in einem Binärcode nicht in dieser Form, sie werden im Binärcode in den Sprüngen (z.B. `bne t5, zero, skip` durch die entrechtenden Adressen der Befehle ersetzt. Daher kennen wir die möglichen Sprungziele zu Beginn der  Übersetzung nicht, was eine Verwendung von statischen Basisblöcken erschweren würde. Wenn wir im folgenden über Basisblöcke sprechen, meinen wir daher dynamische Basisblöcke.
 
-```{code-block} text
+```{code-block} mipsasm
 :label: ch4:code:dynamicB
 :caption: Aufteilung in dynamische Basisblöcke. Wie man sieht, kommt es hier zu Code-Duplizierung, z.B. ist die `ld` Instruktion an dem Sprungziel `loop` sowohl in Block 1 als auch in Block 3
         add t0, t1, t2
@@ -687,7 +683,7 @@ Eine Verkettung funktioniert in Situationen, in denen der Quellprogrammzähler  
 Wie bereits erwähnt, ist die Implementierung indirekter Sprünge über eine Zuordnungstabelle sehr zeitaufwendig. Es sind mehrere Befehle erforderlich, um den  Quellprogrammzähler-Wert in einen Index für die Tabelle zu hashen, einen passenden Eintrag zu finden und letztendlich den  Zielprogrammzähler zu laden und dorthin zu springen. In vielen Fällen ändert sich das Sprungziel jedoch nur selten oder gar nicht. In diesen Fällen kann eine Form der *Software-Sprungvorhersage* angewendet werden, um den Overhead indirekter Sprünge zu reduzieren.
 Eine mögliche Implementierung ist in Abbildung {ref}`ch4:code:branchP` dargestellt.
 
-```{code-block} text
+```{code-block} c
 :label: ch4:code:branchP
 :caption: Mögliche Implementierung einer Software-Sprungvorhersage
 if(Rx == addr_1) goto target_1;
@@ -798,7 +794,7 @@ Vektoroperationen [^11] haben zusätzlich ein Feld, das die *Elementgröße inne
 
 In der textuellen Darstellung stehen die *Ausgabeoperanden* in der Regel an erster Stelle, gefolgt von den *Eingabeoperanden* und anschließend den *Konstanten*. Der Typ der Ausgabe wird im Namen der Anweisung angegeben, während Konstanten mit einem `$`-Symbol gekennzeichnet sind.
 
-```{code-block} text
+```{code-block} c
 :label: fig:enter-label
 :caption: Ein Beispiel für die TCG-Zwischensprache
 /* Beispiel für eine Addition in TCG */

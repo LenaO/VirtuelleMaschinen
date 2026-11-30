@@ -131,7 +131,7 @@ Auf die verschiedenen Namespace-Typen werden wir später noch genauer eingehen.
 
 **Die Implementierung** von Namespaces ist tief im Linux-Kernel verankert. Der erste Namespace, der eingeführt wurde, war der *Mount Namespace*, implementiert in der Kernel-Version 2.4.19 im Jahr 2002. Das Flag `CLONE_NEWNS` wurde damals eingeführt, da zu diesem Zeitpunkt keine weiteren Namespaces existierten. Dieses Flag wird auch heute noch für den Mount-Namespace verwendet. Für die anderen Namespaces wurden zusätzliche Flags hinzugefügt, die im Linux-Kernel-Code unter `linux/include/uapi/linux/sched.h` eingesehen werden können. Ein Ausschnitt davon ist in Abbildung {ref}`ch3:fig:flags` dargestellt.
 
-```{code-block} text
+```{code-block} c
 :label: ch3:fig:flags
 :caption: Namespace Flags im Linux-Kernel
 #define CLONE_NEWNS
@@ -148,7 +148,7 @@ Auf die verschiedenen Namespace-Typen werden wir später noch genauer eingehen.
 
 Diese Flags können einzeln oder in Kombination bei den Systemaufrufen `clone()` und `unshare()` verwendet werden, um einen neuen Namespace zu erstellen und einen (neuen) Prozess diesem Namespace zuzuweisen. Es gibt drei Hauptsystemaufrufe zur Verwaltung von Namespaces:
 
-```{code-block} text
+```{code-block} c
 :label: ch3:lst:nsproxy
 :caption: Die `nsproxy` Struktur
 struct nsproxy {
@@ -183,7 +183,7 @@ Zusammenfassend ermöglichen Namespaces dem Linux-Kernel, die Isolation von Proz
 
 **Wir wollen am einfachen Beispiel des UTS-Namespaces** zeigen, wie diese Implementierung aussehen kann. Der UTS-Namespace ermöglicht unter anderem die Isolierung des Hostnamens. Das bedeutet, dass der Hostname innerhalb eines Namespaces anders sein kann als in einem anderen Namespace.
 
-```{code-block} text
+```{code-block} c
 :label: ch3:fig:hostname
 :caption: Implementierung des System-Calls `gethostname` im Kernel 2.6.11.5
  asmlinkage long sys_gethostname(char __user *name, int len)
@@ -199,7 +199,7 @@ In Abbildung {ref}`ch3:fig:hostname` ist die Implementierung der Funktion `getho
 
 Ähnliche Ansätze wurden bei anderen Systemaufrufen wie `uname()` verwendet.
 
-```{code-block} text
+```{code-block} c
 :label: ch3:fig:hostname2
 :caption: Implementierung des System-Calls `gethostname` in aktuellem Kernel
 static inline struct new_utsname *utsname(void)
@@ -447,7 +447,7 @@ Wir wollen uns nun ein konkretes Beispiel anschauen, wie man einen Container mit
 > **<https://github.com/opencontainers/runc>**
 starten kann. `runc` ist dabei ein einfaches Kommandozeilen-Programm, das es ermöglicht, OCI-konforme Container zu starten. Wir verwenden in diesem Fall dieses einfache  Werkzeug, da Sie so ein wenig besser verstehen können, was im Hintergrund passiert.
 
-```{code-block} text
+```{code-block} bash
 :label: ch3:fig:containerrunc
 :caption: Einfaches Beispiel mit runc
 ## Creating an OCI Bundle
@@ -517,7 +517,7 @@ Wir wollen uns nun ein paar Ausschnitte der Spec-Datei einmal genauer ansehen. D
 - `readonly`: Setzt das Dateisystem auf schreibgeschützt (`true`).
 - `hostname`: Setzt den Hostnamen des Containers, z. B. `runc`.
 
-```{code-block} text
+```{code-block} json
 :label: ch3:lst:spec1
 :caption: Erster Ausschnitt aus der Spec-Datei für runc
 	"ociVersion": "1.0.2-dev",
@@ -586,7 +586,7 @@ In Abbildung {ref}`ch3:lst:spec2`  ist der nächste Abschnitt der Spec-Datei dar
 
 In der eigentlichen Spec-Datei folgen hier noch weitere Mount-Punkte, die jedoch aus Platzgründen nicht weiter behandelt werden – das Prinzip sollte an dieser Stelle klar sein.
 
-```{code-block} text
+```{code-block} json
 :label: ch3:lst:spec2
 :caption: Zweiter Ausschnitt aus der Spec-Datei für runc
 	"mounts": [
@@ -633,7 +633,7 @@ Wir wollen uns stattdessen noch den letzten Teil der Spec-Datei anschauen, da au
 - `maskedPaths` definiert Pfade, die im Container maskiert sind, sodass der Zugriff darauf gesperrt ist.
 - `readonlyPaths` markiert Pfade, die im Container zwar gelesen, nicht aber verändert werden können.
 
-```{code-block} text
+```{code-block} json
 :label: ch3:lst:spec3
 :caption: Dritter Ausschnitt aus der Spec-Datei für runc
 	"linux": {
@@ -771,7 +771,7 @@ besonders gut: Es ist eines der ältesten Container-Werkzeuge für Linux und set
 
 > **Grundlegende Kommandos**
 
-```{code-block} text
+```{code-block} bash
 :label: ch3:fig:lxccommands
 :caption: Grundlegende LXC-Kommandos
 # Erzeugt einen neuen Container samt rootfs
@@ -799,7 +799,7 @@ Abbildung {ref}`ch3:fig:lxccommands` zeigt den grundlegenden Lebenszyklus eines 
 
 Interessanter als die Kommandos selbst ist die Konfigurationsdatei eines Containers (`config`), da sie sehr direkt zeigt, wie die einzelnen in diesem Kapitel behandelten Mechanismen konfiguriert werden. Ein typischer Ausschnitt ist in Abbildung {ref}`ch3:lst:lxcconfig` dargestellt.
 
-```{code-block} text
+```{code-block} ini
 :label: ch3:lst:lxcconfig
 :caption: Ausschnitt aus einer LXC-Konfigurationsdatei
 lxc.uts.name = mycontainer

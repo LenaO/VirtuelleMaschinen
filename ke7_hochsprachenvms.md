@@ -97,7 +97,7 @@ Der P-Code-Instruktionssatz (die V-ISA) ist minimalistisch gestaltet. Er umfasst
 Neben Integer- und Fließkommazahlen werden auch Booleans, Zeichen (Char), Mengen (Sets) und Zeiger unterstützt. Eine Instruktion besteht meist aus einem Opcode und Parametern, wie etwa einem Offset, der eine relative Position im Speicher angibt.
 
 <!– footnotesize –>
-```{code-block} text
+```{code-block} c
 :label: ch7:fig:Byte
 :caption: Ein Beispiel für P-Code
 lodi 0 3    // Lade Variable aus dem aktuellen Prozedurrahmen
@@ -522,7 +522,7 @@ Die Java-V-ISA legt nicht nur das Verhalten einzelner Instruktionen fest, sonder
 Diese Eigenschaft ist ein zentraler Unterschied zwischen High-Level-V-ISAs wie der JVM und klassischen Hardware-ISAs. Während eine Hardware-ISA im Prinzip jede Art von Befehlskombination zulässt und Fehler häufig erst zur Laufzeit auftreten, ermöglicht die JVM bereits beim Laden des Bytecodes eine statische Analyse.
 Diese Aufgabe übernimmt der sogenannte *Bytecode Verifier*. Als Teil des Ladevorgangs überprüft er, welche Typen zwischen Operanden-Stack und Speicher verschoben werden, und stellt sicher, dass sich die Typen konsistent verhalten. Dadurch entfällt eine teure dynamische Laufzeitprüfung bei jeder Instruktion, und gleichzeitig kann die maximale benötigte Stacktiefe pro Methode bereits vor der Ausführung bestimmt werden.
 
-```{code-block} text
+```{code-block} x86asm
 :label: ch7:validCode
 :caption: Valide Code-Sequenz
             iload   A       ; Stack: [A]
@@ -538,7 +538,7 @@ endelse1:   iadd            ; pop 2, push (A+C) or (A+F)
 
 Ein einfaches Beispiel, dargestellt in Abbildung {ref}`ch7:validCode`, verdeutlicht dies: Die Methode legt zuerst einen Wert $A$ auf den Operanden-Stack und verzweigt dann, abhängig von einer Bedingung $B$, die auch zunächst auf den Stack gelegt wird. In einem Fall wird der Wert $C$, im anderen Fall der Wert $F$ auf den Stack gelegt. Danach treffen die Kontrollflüsse wieder zusammen, und auf dem Stack befinden sich unabhängig vom Pfad zwei Integer. Diese werden addiert und anschließend in einer Variablen gespeichert. Der entscheidende Punkt ist, dass der Stack an der Zusammenführung immer dieselbe Form hat, sodass das Programm gültig ist.
 
-```{code-block} text
+```{code-block} x86asm
 :label: ch7:invalidCode1
 :caption: Invalide Code-Sequenz, da je nach Pfad eine unterschiedliche Anzahl von Parametern auf dem Stack liegt
             iload   B
@@ -554,7 +554,7 @@ skip2:      istore  F
 
 Anders verhält es sich im Beispiel in Abbildung {ref}`ch7:invalidCode1`, wenn die Stackkonfiguration an einer Zusammenführung nicht eindeutig ist. Man stelle sich vor, dass im Fall $B == 0$ zunächst $C$ und danach $D$ auf den Stack gelegt werden, während bei $B \neq 0$ nur $D$ abgelegt wird. Danach hängt die weitere Ausführung von einer weiteren Bedingung $E$ ab, die entweder dafür sorgt, dass die oberen Werte addiert werden, oder direkt zum Speichern springt. Hier ergibt sich eine Situation, in der für den Zustand des Stacks an der Verzweigung zwei Möglichkeiten bestehen: Dieser kann zwei oder nur ein Element enthalten. Selbst wenn man zur Laufzeit sicherstellen könnte, dass $E$ und $B$ immer gekoppelt sind, lässt sich dies nicht durch statische Analyse belegen. Die JVM kann also nicht garantieren, dass die Stackstruktur an diesem Punkt konsistent ist, weshalb das Programm als ungültig eingestuft wird.
 
-```{code-block} text
+```{code-block} x86asm
 :label: ch7:invalidCode12
 :caption: Invalide Code-Sequenz, da abhängig vom Pfad unterschiedliche Datentypen auf dem Stack liegen
             iload   A

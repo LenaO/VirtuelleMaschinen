@@ -37,28 +37,7 @@ Die Abstraktionsebenen innerhalb eines Computersystems sind hierarchisch organis
 :width: 80%
 :label: fig:ch1:arch
 
-Computersystem-Architekturen. Implementierungsschichten kommunizieren vertikal über die gezeigten Schnittstellen. Diese Sichtweise der Architektur orientiert sich an einer Darstellung von Glenford Myers.
-
-(1) System-ISA (inkl. Benutzer-ISA)
-
-(2) Benutzer-ISA
-
-(3) Systemaufrufe
-
-(4) API
-
-(5) Speicherarchitektur
-
-(6) E/A Architektur (E: Eingabe, A: Ausgabe)
-
-(7) Speicherzugriffssignale vom Prozessor
-
-(8) Signale zum DRAM
-
-(9) Signale vom Controller zum Gerät
-
-(10) Signale vom Speichercontroller zum Gerät
-
+Computersystem-Architekturen. Implementierungsschichten kommunizieren vertikal über die gezeigten Schnittstellen. Diese Sichtweise der Architektur orientiert sich an einer Darstellung von Glenford Myers. (1) System-ISA (inkl. Benutzer-ISA) (2) Benutzer-ISA (3) Systemaufrufe (4) API (5) Speicherarchitektur (6) E/A Architektur (E: Eingabe, A: Ausgabe) (7) Speicherzugriffssignale vom Prozessor (8) Signale zum DRAM (9) Signale vom Controller zum Gerät (10) Signale vom Speichercontroller zum Gerät
 :::
 
 Abbildung {ref}`fig:ch1:arch` veranschaulicht diese hierarchische Struktur und die entscheidenden Schnittstellen in einem typischen Computersystem {cite}`myers1982advances` (S.4). In der Software existieren Schnittstellen zwischen Anwendungsprogrammen und Standardbibliotheken oder dem Betriebssystem. Die Hardwareschnittstellen beinhalten zum Beispiel E/A-Signale oder Speicherzugriffe.

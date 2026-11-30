@@ -8,7 +8,7 @@ Im Vergleich zur Interpretation bietet bereits eine einfache Binärübersetzung 
 
 {
 
-```{code-block} text
+```{code-block} x86asm
 addq %rdx, 4(%rax)  # Addiere den Wert von %rdx
                     # zu der Speicherstelle [rax + 4]
 movq 4(%rax), %rdx  # Lade den Wert von [rax + 4]
@@ -20,7 +20,7 @@ movq 4(%rax), %rdx  # Lade den Wert von [rax + 4]
 {`(a) Originaler x86 Code`}
 {
 
-```{code-block} text
+```{code-block} mipsasm
 addi t1, s4, 4      # Addiert 4 zu s4 (rax)
 add t1, t1,s2       # Addiert s2 und t1 (rax+4)
 ld   t2, 0(t1)      # Lädt den Wert an t1 in t2
@@ -37,7 +37,7 @@ sd s7, 0(t1)        # speichert den Wert an der Adresse
 $\Downarrow$
 
 {
-```{code-block} text
+```{code-block} mipsasm
 addi t1, s4, 4      # Addiert 4 zu s4 (rax)
 add t1, t1,s2       # Addiert s2 und t1 (rax+4)
 ld   t2, 0(t1)      # Lädt den Wert an t1 in t2
@@ -83,7 +83,7 @@ Das Konzept der stufenweisen Emulation basiert auf einem Kompromiss zwischen sch
 :::{figure} Bilder/stufenweise.drawio.pdf
 :label: ch6:fig:stufenweiseOpt
 
-Ein stufenweises Optimierungssystem von einfacher Interpretation über die binärer Übersetzung  hin zu hoch optimierten übersetzten Blöcken
+Ein stufenweises Optimierungssystem von einfacher Interpretation über die binärer Übersetzung hin zu hoch optimierten übersetzten Blöcken
 :::
 
 Abbildung {ref}`ch6:fig:stufenweiseOpt` illustriert ein Beispiel mit drei Stufen:
@@ -120,7 +120,7 @@ Beim Start der Emulation ist einer virtuellen Maschine die Struktur des zu emuli
 
 Ein zentrales Merkmal vieler Programme ist, dass ihr *dynamischer Kontrollfluss* in hohem Maße vorhersagbar ist. Bedingte Sprunganweisungen werden während der Ausführung sehr häufig in die gleiche Richtung entschieden. Dieses Konzept macht sich auch die Sprungvorhersage zu nutzen, die ein wichtiger Bestandteil heutiger Prozessoren ist. Abbildung {ref}`ch6:fig:linear-search` zeigt beispielhaft eine lineare Suche in einem Feld mit 100 Elementen. Wenn der gesuchte Wert (`−1`) selten vorkommt, wird die Schleife meist fortgesetzt (*branch taken*), der Schleifenabbruch hingegen nur selten ausgeführt (*branch not taken*).
 
-```{code-block} text
+```{code-block} c
 :label: ch6:fig:linear-search
 :caption: Lineare Suche mit typischem Sprungverhalten
         R3 ← 100
@@ -153,8 +153,7 @@ Weitere Arten von Profildaten können eingesetzt werden, um gezielte Optimierung
 :width: 90%
 :label: ch6:fig:knotenkanten
 
-Profilbildung angewandt auf ein Kontrollflussdiagramm. Kästchen (Knoten) stellen Basisblöcke dar, und Pfeile
-(Kanten) zeigen Kontrollübergänge an. (a) Ein Basisblockprofil (oder Knotenprofil); (b) ein Kantenprofil.
+Profilbildung angewandt auf ein Kontrollflussdiagramm. Kästchen (Knoten) stellen Basisblöcke dar, und Pfeile (Kanten) zeigen Kontrollübergänge an. (a) Ein Basisblockprofil (oder Knotenprofil); (b) ein Kantenprofil.
 :::
 
 Die beiden zuerst genannten Arten der Profildaten sind nahezu universell in dynamischen Übersetzungs- und Optimierungssystemen im Einsatz und sollen daher näher erläutert werden. Abbildung {ref}`ch6:fig:knotenkanten` zeigt den Kontrollflussgraphen (*control flow graph*) eines Programms. Dieser Graph besteht aus Knoten, die den Basisblöcken des Programms entsprechen, sowie Kanten, die die Basisblöcke miteinander verbinden und den Kontrollfluss durch Verzweigungen und Sprünge darstellen. In der Abbildung endet der Basisblock A mit einer bedingten Verzweigung; ein Pfad dieser Verzweigung, wenn die Verzweigung nicht genommen wird (*Fallthrough-Pfad*), führt zu Basisblock B, während die genommene Verzweigung zu Basisblock C führt.
@@ -247,7 +246,7 @@ Um während der Interpretation eine Profilbildung häufig aufgerufener Basisblö
 
 Die Profildaten werden in einer Tabelle gespeichert. Da zu Beginn nicht bekannt ist,  wann ein Sprung auftritt, muss es eine Zuordnung zwischen Programmzähler und Tabelleneintrag geben.  Dies wird häufig mit der Hilfe einer Hash-Funktion realisiert.   Die Einträge der Tabelle enthalten dabei die Ausführungszähler für Basisblöcke oder Kanten. Bei bedingten Verzweigungen können getrennte Zähler für die Fälle *genommen* und *nicht genommen* geführt werden.
 
-```{code-block} text
+```{code-block} c
 :label: ch6:code:countInterpreter
 :caption: RISC-V Branch-Interpreter Routine mit zusätzlichen Code zum Sammeln von Profildaten
 branch_not_equal(rs1, rs2, imm) {
@@ -642,8 +641,7 @@ Verschiebung von Zuweisungen nach einem Sprung
 :::
 
 (ch6:code:movereg)=
-**Ein Beispiel für eine Registeraktualisierungsanweisung ($R4 \leftarrow  R1 	\ll 2$), die unter einen
-bedingten Sprung verschoben wird; ein Duplikat wird als Kompensationscode auf dem genommenen Sprungpfad verwendet.**
+**Ein Beispiel für eine Registeraktualisierungsanweisung ($R4 \leftarrow R1 \ll 2$), die unter einen bedingten Sprung verschoben wird; ein Duplikat wird als Kompensationscode auf dem genommenen Sprungpfad verwendet.**
 
 | $\dots$ |  | $\dots$ |  |  |
 | --- | --- | --- | --- | --- |
@@ -665,8 +663,7 @@ Verschiebung von Instruktionen oberhalb eines Sprungs
 :::
 
 (ch6:code:movereg2)=
-**Ein Beispiel,
-bei dem eine Multiplikationsanweisung ($R6 \leftarrow R7 * R2$) über eine bedingte Verzweigung verschoben wird.**
+**Ein Beispiel, bei dem eine Multiplikationsanweisung ($R6 \leftarrow R7 * R2$) über eine bedingte Verzweigung verschoben wird.**
 
 | $\dots$ |  | $\dots$ |  | $\dots$ |
 | --- | --- | --- | --- | --- |
@@ -759,7 +756,7 @@ Wir konzentrieren uns im Folgenden auf solche Optimierungen, die typischerweise 
 [4] Die Beispiele sind so strukturiert, dass genau dieser Effekt deutlich wird.
 
 (ch6:fig:constantPop)=
-**Konstantenweitergabe und Konstantenfaltung (a) zu (b). Gefolgt von einer  Stärkereduktion von (b) nach (c)**
+**Konstantenweitergabe und Konstantenfaltung (a) zu (b). Gefolgt von einer Stärkereduktion von (b) nach (c)**
 
 | $R1 \leftarrow 6$ | $R1 \leftarrow 6$ | $R1 \leftarrow 6$ |
 | --- | --- | --- |
@@ -808,7 +805,7 @@ Ein weiteres Beispiel, bei dem Superblockbildung eine Optimierung ermöglicht, i
 Im Kontext der Superblockoptimierung kann die Folge von Instruktionen auf dem Nicht-Sprungpfad Teil des Superblocks sein, die Codeversenkung ist dann einfach eine Reorganisation mit zusätzlichem Kompensationscode am Superblock-Ausgang.
 
 (ch6:fig:copyPop)=
-**Kopierweitergabe von (a) nach (b), gefolgt von der Löschung einer toten Instruktion in  (c)**
+**Kopierweitergabe von (a) nach (b), gefolgt von der Löschung einer toten Instruktion in (c)**
 
 | $R1 \leftarrow R2 + R3$ | $R1 \leftarrow R2 + R3$ | $R1 \leftarrow R2 + R3$ |
 | --- | --- | --- |
@@ -838,8 +835,7 @@ Das letzte Beispiel betrifft das Herausziehen einer invarianten Berechnung aus e
 Damit ist unser Überblick über häufige Optimierungen abgeschlossen: Redundante Sprungentfernung, Konstantenweitergabe, Kopierweitergabe, Konstantenfaltung, Codeversenkung, Stärke-Reduktion, tote-Zuweisung-Elimination und Schleifeninvarianten-Herausziehen. Auch wenn all diese Optimierungen (und viele weitere) prinzipiell anwendbar sind, haben sie unterschiedliche Auswirkungen auf die Binärkompatibilität. Dies ist oft ein entscheidender Faktor bei der Entscheidung, ob eine Optimierung tatsächlich durchgeführt wird.
 
 (ch6:fig:Hoist)=
-**Herausheben einer schleifeninvarianten Ausdrucksberechnung.
-(a) Die Berechnung von R1 erfolgt mehrfach innerhalb der Schleife und wird in (b) vor die Schleife verlagert, sodass sie nur einmalig ausgeführt werden muss.**
+**Herausheben einer schleifeninvarianten Ausdrucksberechnung. (a) Die Berechnung von R1 erfolgt mehrfach innerhalb der Schleife und wird in (b) vor die Schleife verlagert, sodass sie nur einmalig ausgeführt werden muss.**
 
 | L1: | $R1 \leftarrow R2+R3$ |  | $R1 \leftarrow R2+R3$ |
 | --- | --- | --- | --- |

@@ -132,8 +132,7 @@ Nach der Zustandsabbildung kann die entsprechende Daten- oder Codeadresse jedoch
 :width: 80%
 :label: ch5:fig:softwareTrans
 
-Emulation der Speicheradressarchitektur über eine softwareimplementierte Adressübersetzung
-Tabelle.
+Emulation der Speicheradressarchitektur über eine softwareimplementierte Adressübersetzung Tabelle.
 :::
 
 Die flexibelste Methode  verwendet Software-Übersetzungstabellen, wie in Abbildung {ref}`ch5:fig:softwareTrans` dargestellt. Ähnlich wie bei herkömmlichen Seitentabellen ermöglichen diese Tabellen, dass Gast-Speicherblöcke nicht zusammenhängend im Host-Adressraum abgebildet werden. Jeder Gast-Speicherblock kann einem vielfachen der Host-Seitengröße entsprechen. Die Übersetzung erfolgt über eine Tabellenabfrage.
@@ -141,20 +140,16 @@ Die flexibelste Methode  verwendet Software-Übersetzungstabellen, wie in Abbild
 :::{figure} Bilder/softwareTrans2.drawio.pdf
 :label: ch5:fig:softwareTrans2
 
-Zuordnung eines Gastadressraums zu einem Bereich des Hostspeichers. Die Laufzeitsoftware
-verwaltet den Bereich des Host-Adressraums in ähnlicher Weise wie das Host-Betriebssystem seinen realen Speicher
-verwaltet.
+Zuordnung eines Gastadressraums zu einem Bereich des Hostspeichers. Die Laufzeitsoftware verwaltet den Bereich des Host-Adressraums in ähnlicher Weise wie das Host-Betriebssystem seinen realen Speicher verwaltet.
 :::
 
 Abbildung {ref}`ch5:lst:uebrerstung` zeigt beispielsweise eine Ladeinstruktion, die mithilfe einer Software-Übersetzungstabelle emuliert wird. Hier werden Speicherblöcke als 64 KB groß angenommen. Die Laufzeitumgebung verwaltet die Übersetzungstabelle und speichert ihre Basisadresse in einem Hostregister (z.  B. a1). Um auf Speicher zuzugreifen, wird die Gastadresse um 16 Bit verschoben, um die Blocknummer zu bestimmen, die dann zur Suche der entsprechenden Hostadresse in der Tabelle verwendet wird.
 
 Diese Methode ähnelt der herkömmlichen virtuellen Adressübersetzung. Abbildung {ref}`ch5:fig:softwareTrans2` erweitert diese Analogie, indem sie speicher basierte Speicherung für Gast-Speicherblöcke einführt, die nicht im physischen Speicher des Hosts vorhanden sind. Statt Gastadressen direkt auf den Hostspeicher abzubilden, werden sie auf den virtuellen Speicher des Hosts abgebildet, der wiederum auf die reale Speicherkapazität des Hosts ausgelagert werden kann, die  über *swapping* [^2] auch die Festplatte mit einbeziehen kann. Die Übersetzungstabelle enthält ein *gültig*-Bit, um anzuzeigen, ob ein Speicherblock im Hostspeicher vorhanden ist. Falls nicht, lädt der Laufzeit-Speicherverwalter die erforderlichen Daten von der Festplatte, bevor die Ausführung fortgesetzt wird.
 
-```{code-block} text
+```{code-block} mipsasm
 :label: ch5:lst:uebrerstung
-:caption: Adressübersetzung:
- wir gehen der Einfachheit von 32 Bit Adressen aus.
-Angenommen, die Quelladresse in a0 ist $0xABCD5678$, dann wird mit dem Rechtsschift zunächst $0x0000ABCD$ berechnet, danach um zwei nach links verschoben, was einer Multiplikation mit 4 gleichkommt, in t0 steht dann $0x0002AF34$. Dieser Wert wird dann zu der Adresse der Übersetzungstabelle addiert, um den richtigen Eintrag zu finden.  Angenommen, dieser Eintrag lautet $0x00008040$, so wird dieser, nachdem er wieder um 16 Bit nach Links verschoben wird, mit den unteren 16 Bit der Quelladresse kombiniert, was eine Zieladresse/vollständige Adresse von $0x80405678$ ergibt, von welcher in der letzten Codezeile dann der angefragte Wert geladen wird.
+:caption: Adressübersetzung: wir gehen der Einfachheit von 32 Bit Adressen aus. Angenommen, die Quelladresse in a0 ist $0xABCD5678$, dann wird mit dem Rechtsschift zunächst $0x0000ABCD$ berechnet, danach um zwei nach links verschoben, was einer Multiplikation mit 4 gleichkommt, in t0 steht dann $0x0002AF34$. Dieser Wert wird dann zu der Adresse der Übersetzungstabelle addiert, um den richtigen Eintrag zu finden. Angenommen, dieser Eintrag lautet $0x00008040$, so wird dieser, nachdem er wieder um 16 Bit nach Links verschoben wird, mit den unteren 16 Bit der Quelladresse kombiniert, was eine Zieladresse/vollständige Adresse von $0x80405678$ ergibt, von welcher in der letzten Codezeile dann der angefragte Wert geladen wird.
 # Annahmen:
 # a0  - Quelladresse, die übersetzt werden soll
 # a1  - Basisadresse der Übersetzungstabelle
@@ -190,9 +185,7 @@ Während softwaregesteuerte Abbildungsmethoden Kompatibilität und Flexibilität
 :::{figure} Bilder/hwtrans.drawio.pdf
 :label: ch5:fig:hwtrans
 
-Direkte Abbildung eines Gastadressraums in den Raum des Hosts. (a) wenn die Gastadressen
-um eine Konstante im Speicherbereich des Hosts versetzt sind; b) wenn die Gastadressen an denselben
-Stellen im Speicherbereich des Hosts platziert sind
+Direkte Abbildung eines Gastadressraums in den Raum des Hosts. (a) wenn die Gastadressen um eine Konstante im Speicherbereich des Hosts versetzt sind; b) wenn die Gastadressen an denselben Stellen im Speicherbereich des Hosts platziert sind
 :::
 
 Direkte Abbildungsmethoden ermöglichen eine eins-zu-eins-Übersetzung von Lade- und Speicherinstruktionen und verbessern die Leistung erheblich. Sie erfordern jedoch einen ausreichend großen Host-Adressraum, um sowohl den Gast-Speicher als auch Laufzeitdaten unterzubringen.
@@ -402,7 +395,7 @@ Bei der Interpretation werden die Instruktionen typischerweise nacheinander in d
 
 Betrachten wir zum Beispiel den ADDI-Interpretercode, wie er bereits zuvor in Abbildung {ref}`fig:ch4:DaD` gezeigt wurde (hier wiedergegeben in Abbildung  {ref}`fig:ch5:addi`). Wenn die Addition überläuft, kann dies durch einen Trap erkannt werden, wenn die Anweisung `rd = rs1 + imm`  ausgeführt wird. Zu diesem Zeitpunkt ist der Quellprogrammzähler  noch nicht aktualisiert worden und verweist somit weiterhin auf die (überlaufende) Additionsinstruktion. Ein Problem könnte  sein, dass der Wert von `rd` bereits überschrieben wurde, wenn `rd` der Register-Abbildung entspricht. In diesem Fall müsste dies in der Trap-Routine der Laufzeit gegebenenfalls angepasst werden und vor der Addition abgefragt werden, ob es einen Überlauf gibt.
 
-```{code-block} text
+```{code-block} python
 :label: fig:ch5:addi
 :caption: Die ADDI Routine für einen RISC-V Interpreter
 def ADDI (rd, rs1, imm)

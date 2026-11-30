@@ -582,7 +582,7 @@ Zum Schluss lassen wir das Gerät den dritten Eintrag des Available Rings verarb
 :::{figure} Bilder/used_ring_nach_letzter_eintrag_nutzung.drawio.pdf
 :label: fig:ch2:usedl4
 
-Used Ring nachdem  der letzte Eintrag verwendet wurde
+Used Ring nachdem der letzte Eintrag verwendet wurde
 :::
 
 Hier sehen wir, wie ein Used-Ring-Eintrag bei einem einzelnen schreibgeschützten Deskriptor aussehen würde. Die Länge ist $0x0$  einfach weil nichts in diesen Puffer geschrieben wurde (da er für das Gerät nur lesbar ist). Schließlich ist, wie erwartet, der Index im Used-Ring-Eintrag hier 3, da der Index 2 des Deskriptor-Rings Teil einer Deskriptor-Kette war.
